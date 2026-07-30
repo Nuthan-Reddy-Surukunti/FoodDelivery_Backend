@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "dgSpecHash": "t2o5m1kiqn4=",
+  "success": true,
+  "projectFilePath": "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/FoodDelivery.WebAPI/FoodDelivery.WebAPI.csproj",
+  "expectedPackageFiles": [
+    "/Users/nuthanreddysurukunti/.nuget/packages/microsoft.aspnetcore.openapi/10.0.5/microsoft.aspnetcore.openapi.10.0.5.nupkg.sha512",
+    "/Users/nuthanreddysurukunti/.nuget/packages/microsoft.openapi/2.0.0/microsoft.openapi.2.0.0.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc",
+      "projectPath": "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/FoodDelivery.WebAPI/FoodDelivery.WebAPI.csproj",
+      "warningLevel": 1,
+      "filePath": "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/FoodDelivery.WebAPI/FoodDelivery.WebAPI.csproj",
+      "libraryId": "Microsoft.OpenApi",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
+}
