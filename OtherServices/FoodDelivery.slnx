@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/FoodDelivery.WebAPI/FoodDelivery.WebAPI.csproj" />
+  <Project Path="src/FoodDelivery.Application/FoodDelivery.Application.csproj" />
+  <Project Path="src/FoodDelivery.Domain/FoodDelivery.Domain.csproj" />
+  <Project Path="src/FoodDelivery.Infrastructure/FoodDelivery.Infrastructure.csproj" />
+  <Project Path="tests/FoodDelivery.Tests/FoodDelivery.Tests.csproj" />
+</Solution>
