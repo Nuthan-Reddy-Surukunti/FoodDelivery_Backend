@@ -509,6 +509,19 @@
           "buildTransitive/net8.0/_._": {}
         }
       },
+      "FoodDelivery.Application/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "FoodDelivery.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/FoodDelivery.Application.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/FoodDelivery.Application.dll": {}
+        }
+      },
       "FoodDelivery.Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
@@ -523,6 +536,7 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
+          "FoodDelivery.Application": "1.0.0",
           "FoodDelivery.Domain": "1.0.0",
           "Microsoft.EntityFrameworkCore": "10.0.10",
           "Microsoft.EntityFrameworkCore.SqlServer": "10.0.10"
@@ -1193,6 +1207,11 @@
         "useSharedDesignerContext.txt"
       ]
     },
+    "FoodDelivery.Application/1.0.0": {
+      "type": "project",
+      "path": "../FoodDelivery.Application/FoodDelivery.Application.csproj",
+      "msbuildProject": "../FoodDelivery.Application/FoodDelivery.Application.csproj"
+    },
     "FoodDelivery.Domain/1.0.0": {
       "type": "project",
       "path": "../FoodDelivery.Domain/FoodDelivery.Domain.csproj",
@@ -1206,6 +1225,7 @@
   },
   "projectFileDependencyGroups": {
     "net10.0": [
+      "FoodDelivery.Application >= 1.0.0",
       "FoodDelivery.Infrastructure >= 1.0.0",
       "Microsoft.AspNetCore.OpenApi >= 10.0.5"
     ]
@@ -1235,6 +1255,9 @@
         "net10.0": {
           "targetAlias": "net10.0",
           "projectReferences": {
+            "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/OtherServices/FoodDelivery.Application/FoodDelivery.Application.csproj": {
+              "projectPath": "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/OtherServices/FoodDelivery.Application/FoodDelivery.Application.csproj"
+            },
             "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/OtherServices/FoodDelivery.Infrastructure/FoodDelivery.Infrastructure.csproj": {
               "projectPath": "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/OtherServices/FoodDelivery.Infrastructure/FoodDelivery.Infrastructure.csproj"
             }

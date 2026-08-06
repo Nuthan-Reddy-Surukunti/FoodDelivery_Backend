@@ -1,11 +1,30 @@
 {
   "version": 3,
   "targets": {
-    "net10.0": {}
+    "net10.0": {
+      "FoodDelivery.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "compile": {
+          "bin/placeholder/FoodDelivery.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/FoodDelivery.Domain.dll": {}
+        }
+      }
+    }
   },
-  "libraries": {},
+  "libraries": {
+    "FoodDelivery.Domain/1.0.0": {
+      "type": "project",
+      "path": "../FoodDelivery.Domain/FoodDelivery.Domain.csproj",
+      "msbuildProject": "../FoodDelivery.Domain/FoodDelivery.Domain.csproj"
+    }
+  },
   "projectFileDependencyGroups": {
-    "net10.0": []
+    "net10.0": [
+      "FoodDelivery.Domain >= 1.0.0"
+    ]
   },
   "packageFolders": {
     "/Users/nuthanreddysurukunti/.nuget/packages/": {}
@@ -31,7 +50,11 @@
       "frameworks": {
         "net10.0": {
           "targetAlias": "net10.0",
-          "projectReferences": {}
+          "projectReferences": {
+            "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/OtherServices/FoodDelivery.Domain/FoodDelivery.Domain.csproj": {
+              "projectPath": "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/OtherServices/FoodDelivery.Domain/FoodDelivery.Domain.csproj"
+            }
+          }
         }
       },
       "warningProperties": {
