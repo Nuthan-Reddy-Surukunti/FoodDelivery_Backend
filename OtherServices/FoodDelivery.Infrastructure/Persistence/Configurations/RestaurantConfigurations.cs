@@ -34,14 +34,20 @@ public class RestaurantConfigurations : IEntityTypeConfiguration<Restaurant>
 
         builder.Property(r => r.UpdatedAt).IsRequired();
 
-        builder.HasMany(r => r.Categories).WithOne().HasForeignKey(c => c.RestaurantId)
-        .OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(r => r.Categories)
+       .WithOne(c => c.Restaurant)
+       .HasForeignKey(c => c.RestaurantId)
+       .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasMany(r => r.MenuItems).WithOne().HasForeignKey(m => m.RestaurantId)
-        .OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(r => r.MenuItems)
+            .WithOne(m => m.Restaurant)
+            .HasForeignKey(m => m.RestaurantId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasMany(r => r.Orders).WithOne().HasForeignKey(o => o.RestaurantId)
-        .OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(r => r.Orders)
+            .WithOne(o => o.Restaurant)
+            .HasForeignKey(o => o.RestaurantId)
+            .OnDelete(DeleteBehavior.Cascade);
 
     }
 }
