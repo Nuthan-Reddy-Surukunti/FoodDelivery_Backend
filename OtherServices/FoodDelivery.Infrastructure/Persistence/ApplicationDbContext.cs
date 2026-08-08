@@ -9,7 +9,7 @@ public class ApplicationDbContext : DbContext
     {
         
     }
-    public DbSet<Restaurant> restaurants {get;set;}
+    public DbSet<Restaurant> Restaurants {get;set;}
 
     public DbSet<Category> Categories { get; set; }
 
