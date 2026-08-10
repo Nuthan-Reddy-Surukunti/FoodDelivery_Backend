@@ -4,5 +4,5 @@ namespace AuthService.Application.Interfaces;
 
 public interface IJwtTokenService
 {
-    Task<string> GenerateTokenAsync(ApplicationUser user);
+    Task<string> GenerateTokenAsync(ApplicationUser user,IList<string> roles);
 }

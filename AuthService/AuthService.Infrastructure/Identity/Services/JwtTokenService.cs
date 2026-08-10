@@ -17,7 +17,7 @@ public class JwtTokenService : IJwtTokenService
         _configuration = configuration;
     }
 
-    public Task<string> GenerateTokenAsync(ApplicationUser user)
+    public Task<string> GenerateTokenAsync(ApplicationUser user,IList<string> roles)
     {
         var issuer = _configuration["JwtSettings:Issuer"]!;
         var audience = _configuration["JwtSettings:Audience"]!;
@@ -30,7 +30,12 @@ public class JwtTokenService : IJwtTokenService
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email!),
             new(JwtRegisteredClaimNames.UniqueName, user.UserName!)
+            
         };
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
 
         var key = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(secretKey));

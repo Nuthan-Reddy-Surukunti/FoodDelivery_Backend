@@ -61,39 +61,134 @@ public class AuthService : IAuthService
             "User registered successfully.");
     }
     public async Task<ApiResponse<LoginResponse>> LoginAsync(LoginRequest request)
-{
-    var user = await _userManager.FindByEmailAsync(request.Email);
-
-    if (user == null)
     {
-        return ApiResponse<LoginResponse>.FailureResponse(
-            "Invalid email or password.");
+        var user = await _userManager.FindByEmailAsync(request.Email);
+
+        if (user == null)
+        {
+            return ApiResponse<LoginResponse>.FailureResponse(
+                "Invalid email or password.");
+        }
+
+        var passwordValid = await _userManager.CheckPasswordAsync(
+            user,
+            request.Password);
+
+        if (!passwordValid)
+        {
+            return ApiResponse<LoginResponse>.FailureResponse(
+                "Invalid email or password.");
+        }
+        var roles = await _userManager.GetRolesAsync(user);
+        var token = await _jwtTokenService.GenerateTokenAsync(user,roles);
+
+        var response = new LoginResponse
+        {
+            UserId = user.Id,
+            FullName = $"{user.FirstName} {user.LastName}",
+            Email = user.Email!,
+            Token = token,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(
+                int.Parse(_configuration["JwtSettings:ExpiryMinutes"]!))
+        };
+
+        return ApiResponse<LoginResponse>.SuccessResponse(
+            response,
+            "Login successful.");
+    }
+    public async Task<ApiResponse<MeResponse>> GetCurrentUserAsync(Guid userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+
+        if (user == null)
+        {
+            return ApiResponse<MeResponse>.FailureResponse("User not found.");
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        var response = new MeResponse
+        {
+            UserId = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email!,
+            Roles = roles
+        };
+
+        return ApiResponse<MeResponse>.SuccessResponse(response);
     }
 
-    var passwordValid = await _userManager.CheckPasswordAsync(
-        user,
-        request.Password);
-
-    if (!passwordValid)
+    public async Task<ApiResponse<string>> ChangePasswordAsync(Guid userId, ChangePasswordRequest request)
     {
-        return ApiResponse<LoginResponse>.FailureResponse(
-            "Invalid email or password.");
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+
+        if (user == null)
+        {
+            return ApiResponse<string>.FailureResponse("User not found.");
+        }
+
+        var result = await _userManager.ChangePasswordAsync(
+            user,
+            request.CurrentPassword,
+            request.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            return ApiResponse<string>.FailureResponse(
+                string.Join(", ", result.Errors.Select(e => e.Description)));
+        }
+
+        return ApiResponse<string>.SuccessResponse(
+            "Password changed successfully.",
+            "Password changed successfully.");
     }
 
-    var token = await _jwtTokenService.GenerateTokenAsync(user);
-
-    var response = new LoginResponse
+    public async Task<ApiResponse<ForgotPasswordResponse>> ForgotPasswordAsync(ForgotPasswordRequest request)
     {
-        UserId = user.Id,
-        FullName = $"{user.FirstName} {user.LastName}",
-        Email = user.Email!,
-        Token = token,
-        ExpiresAt = DateTime.UtcNow.AddMinutes(
-            int.Parse(_configuration["JwtSettings:ExpiryMinutes"]!))
-    };
+        var user = await _userManager.FindByEmailAsync(request.Email);
 
-    return ApiResponse<LoginResponse>.SuccessResponse(
-        response,
-        "Login successful.");
-}
+        if (user == null)
+        {
+            return ApiResponse<ForgotPasswordResponse>.FailureResponse(
+                "User with this email does not exist.");
+        }
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+        var response = new ForgotPasswordResponse
+        {
+            Email = user.Email!,
+            Token = token
+        };
+
+        return ApiResponse<ForgotPasswordResponse>.SuccessResponse(
+            response,
+            "Password reset token generated successfully.");
+    }
+
+    public async Task<ApiResponse<string>> ResetPasswordAsync(ResetPasswordRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+
+        if (user == null)
+        {
+            return ApiResponse<string>.FailureResponse("User with this email does not exist.");
+        }
+
+        var result = await _userManager.ResetPasswordAsync(
+            user,
+            request.Token,
+            request.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            return ApiResponse<string>.FailureResponse(
+                string.Join(", ", result.Errors.Select(e => e.Description)));
+        }
+
+        return ApiResponse<string>.SuccessResponse(
+            "Password reset successfully.",
+            "Password reset successfully.");
+    }
 }
