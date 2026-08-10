@@ -173,22 +173,33 @@ public class AuthService : IAuthService
 
         if (user == null)
         {
-            return ApiResponse<string>.FailureResponse("User with this email does not exist.");
+            return ApiResponse<string>.FailureResponse(
+                "User with this email does not exist.");
         }
-
+        
+        var isSamePassword = await _userManager.CheckPasswordAsync(
+            user,
+            request.NewPassword);
+        
+        if (isSamePassword)
+        {
+            return ApiResponse<string>.FailureResponse(
+                "New password must be different from the current password.");
+        }
+        
         var result = await _userManager.ResetPasswordAsync(
             user,
             request.Token,
             request.NewPassword);
-
+        
         if (!result.Succeeded)
         {
             return ApiResponse<string>.FailureResponse(
                 string.Join(", ", result.Errors.Select(e => e.Description)));
         }
-
+        
         return ApiResponse<string>.SuccessResponse(
-            "Password reset successfully.",
+            "Success",
             "Password reset successfully.");
     }
 }
