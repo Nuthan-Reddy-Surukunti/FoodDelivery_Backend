@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FoodDelivery.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c1420a10f73532fbc670a506a789bfb9e965754d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d0462248068efd198da373a74b37b4e0f0eefd8e")]
 [assembly: System.Reflection.AssemblyProductAttribute("FoodDelivery.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FoodDelivery.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

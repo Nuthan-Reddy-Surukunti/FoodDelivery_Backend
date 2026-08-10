@@ -1051,6 +1051,19 @@
           "buildTransitive/net8.0/_._": {}
         }
       },
+      "AuthService.Application/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "AuthService.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/AuthService.Application.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/AuthService.Application.dll": {}
+        }
+      },
       "AuthService.Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
@@ -3126,6 +3139,11 @@
         "useSharedDesignerContext.txt"
       ]
     },
+    "AuthService.Application/1.0.0": {
+      "type": "project",
+      "path": "../AuthService.Application/AuthService.Application.csproj",
+      "msbuildProject": "../AuthService.Application/AuthService.Application.csproj"
+    },
     "AuthService.Domain/1.0.0": {
       "type": "project",
       "path": "../AuthService.Domain/AuthService.Domain.csproj",
@@ -3134,6 +3152,7 @@
   },
   "projectFileDependencyGroups": {
     "net10.0": [
+      "AuthService.Application >= 1.0.0",
       "AuthService.Domain >= 1.0.0",
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore >= 10.0.10",
       "Microsoft.EntityFrameworkCore.Design >= 10.0.10",
@@ -3166,6 +3185,9 @@
         "net10.0": {
           "targetAlias": "net10.0",
           "projectReferences": {
+            "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/AuthService/AuthService.Application/AuthService.Application.csproj": {
+              "projectPath": "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/AuthService/AuthService.Application/AuthService.Application.csproj"
+            },
             "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/AuthService/AuthService.Domain/AuthService.Domain.csproj": {
               "projectPath": "/Users/nuthanreddysurukunti/Documents/Projects worked on/Capgemini Projects/FoodDelivery/AuthService/AuthService.Domain/AuthService.Domain.csproj"
             }
