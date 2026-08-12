@@ -14,8 +14,6 @@ public class CategoryConfigurations : IEntityTypeConfiguration<Category>
 
         builder.Property(c => c.Name).IsRequired().HasMaxLength(100);
 
-        builder.Property(c => c.DisplayOrder).IsRequired();
-
         builder.Property(c => c.IsActive).IsRequired();
 
         builder.Property(c => c.CreatedAt).IsRequired();
