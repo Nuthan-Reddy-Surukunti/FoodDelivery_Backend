@@ -24,4 +24,6 @@ public interface IRestaurantRepository
     void Update(Restaurant restaurant);
 
     void Delete(Restaurant restaurant);
+
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -12,8 +12,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Register Infrastructure Services
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddScoped<IAuthService, AuthService.Infrastructure.Identity.Services.AuthService>();// Register Application Services
+// Register Application Services
+builder.Services.AddScoped<IAuthService, AuthService.Infrastructure.Identity.Services.AuthService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IUserRoleService, UserRoleService>();
 
 // Configure JWT Authentication
 builder.Services

@@ -17,7 +17,7 @@ namespace FoodDelivery.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.10")
+                .HasAnnotation("ProductVersion", "8.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -318,6 +318,43 @@ namespace FoodDelivery.Infrastructure.Migrations
                     b.ToTable("OrderItems");
                 });
 
+            modelBuilder.Entity("FoodDelivery.Domain.Entities.PartnerApplication", b =>
+                {
+                    b.Property<Guid>("PartnerApplicationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ApplicationType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("PartnerApplicationId");
+
+                    b.ToTable("PartnerApplications");
+                });
+
             modelBuilder.Entity("FoodDelivery.Domain.Entities.Payment", b =>
                 {
                     b.Property<Guid>("PaymentId")
@@ -400,9 +437,8 @@ namespace FoodDelivery.Infrastructure.Migrations
                     b.Property<TimeOnly>("OpeningTime")
                         .HasColumnType("time");
 
-                    b.Property<string>("OwnerId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -414,7 +450,7 @@ namespace FoodDelivery.Infrastructure.Migrations
 
                     b.HasKey("RestaurantId");
 
-                    b.ToTable("restaurants");
+                    b.ToTable("Restaurants");
                 });
 
             modelBuilder.Entity("Category", b =>

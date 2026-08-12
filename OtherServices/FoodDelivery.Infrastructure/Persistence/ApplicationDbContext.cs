@@ -1,4 +1,4 @@
-﻿namespace FoodDelivery.Infrastructure.Persistence;
+namespace FoodDelivery.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using FoodDelivery.Domain.Entities;
 using System.Security.Cryptography;
@@ -28,6 +28,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Payment> Payments { get; set; }
 
     public DbSet<DeliveryAssignment> DeliveryAssignments { get; set; }
+
+    public DbSet<PartnerApplication> PartnerApplications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

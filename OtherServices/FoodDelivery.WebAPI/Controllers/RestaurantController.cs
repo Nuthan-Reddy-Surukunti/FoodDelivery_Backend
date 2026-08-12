@@ -1,0 +1,73 @@
+using System.Security.Claims;
+using FoodDelivery.Application.DTOs.Restaurant;
+using FoodDelivery.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FoodDelivery.WebAPI.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class RestaurantController : ControllerBase
+{
+    private readonly IRestaurantService _restaurantService;
+
+    public RestaurantController(IRestaurantService restaurantService)
+    {
+        _restaurantService = restaurantService ?? throw new ArgumentNullException(nameof(restaurantService));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAllRestaurants(CancellationToken cancellationToken)
+    {
+        var restaurants = await _restaurantService.GetAllRestaurantsAsync(cancellationToken);
+        return Ok(restaurants);
+    }
+
+    [HttpGet("{restaurantId:guid}")]
+    public async Task<IActionResult> GetRestaurantById(Guid restaurantId, CancellationToken cancellationToken)
+    {
+        var restaurant = await _restaurantService.GetRestaurantByIdAsync(restaurantId, cancellationToken);
+        if (restaurant == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(restaurant);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "RestaurantOwner")]
+    public async Task<IActionResult> CreateRestaurant(
+        [FromBody] CreateRestaurantRequest request,
+        CancellationToken cancellationToken)
+    {
+        var ownerIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(ownerIdClaim) || !Guid.TryParse(ownerIdClaim, out var ownerId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _restaurantService.CreateRestaurantAsync(ownerId, request, cancellationToken);
+        return CreatedAtAction(nameof(GetRestaurantById), new { restaurantId = result.RestaurantId }, result);
+    }
+
+    [HttpPut("{restaurantId:guid}")]
+    [Authorize(Roles = "RestaurantOwner")]
+    public async Task<IActionResult> UpdateRestaurant(
+        Guid restaurantId,
+        [FromBody] UpdateRestaurantRequest request,
+        CancellationToken cancellationToken)
+    {
+        var ownerIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(ownerIdClaim) || !Guid.TryParse(ownerIdClaim, out var ownerId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _restaurantService.UpdateRestaurantAsync(restaurantId, ownerId, request, cancellationToken);
+        return Ok(result);
+    }
+}

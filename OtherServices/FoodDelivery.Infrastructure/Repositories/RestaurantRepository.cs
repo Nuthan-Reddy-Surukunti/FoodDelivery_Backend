@@ -32,7 +32,7 @@ public class RestaurantRepository : IRestaurantRepository
         return await _context.Restaurants
             .AsNoTracking()
             .FirstOrDefaultAsync(
-                restaurant => restaurant.OwnerId == ownerId.ToString(),
+                restaurant => restaurant.OwnerId == ownerId,
                 cancellationToken);
     }
 
@@ -83,4 +83,10 @@ public class RestaurantRepository : IRestaurantRepository
     {
         _context.Restaurants.Remove(restaurant);
     }
+    
+    public async Task SaveChangesAsync(
+    CancellationToken cancellationToken = default)
+{
+    await _context.SaveChangesAsync(cancellationToken);
+}
 }
