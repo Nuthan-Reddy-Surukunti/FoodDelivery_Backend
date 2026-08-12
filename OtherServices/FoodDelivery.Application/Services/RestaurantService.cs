@@ -106,6 +106,34 @@ public class RestaurantService : IRestaurantService
         return MapToRestaurantResponse(restaurant);
     }
 
+    public async Task<IEnumerable<RestaurantSummaryResponse>> GetPendingRestaurantsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var restaurants = await _restaurantRepository.GetPendingRestaurantsAsync(cancellationToken);
+        return restaurants.Select(MapToRestaurantSummaryResponse);
+    }
+
+    public async Task<RestaurantResponse> ToggleRestaurantStatusAsync(
+        Guid restaurantId,
+        bool isApproved,
+        CancellationToken cancellationToken = default)
+    {
+        var restaurant = await _restaurantRepository.GetByIdAsync(restaurantId, cancellationToken);
+        if (restaurant == null)
+        {
+            throw new KeyNotFoundException($"Restaurant with ID '{restaurantId}' was not found.");
+        }
+
+        restaurant.IsApproved = isApproved;
+        restaurant.IsOpen = isApproved;
+        restaurant.UpdatedAt = DateTime.UtcNow;
+
+        _restaurantRepository.Update(restaurant);
+        await _restaurantRepository.SaveChangesAsync(cancellationToken);
+
+        return MapToRestaurantResponse(restaurant);
+    }
+
     private static RestaurantResponse MapToRestaurantResponse(Restaurant restaurant)
     {
         return new RestaurantResponse
@@ -119,7 +147,8 @@ public class RestaurantService : IRestaurantService
             CuisineType = restaurant.CuisineType,
             OpeningTime = restaurant.OpeningTime,
             ClosingTime = restaurant.ClosingTime,
-            IsOpen = restaurant.IsOpen
+            IsOpen = restaurant.IsOpen,
+            IsApproved = restaurant.IsApproved
         };
     }
 

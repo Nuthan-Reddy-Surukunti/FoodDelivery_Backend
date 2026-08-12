@@ -66,6 +66,15 @@ public class RestaurantRepository : IRestaurantRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IEnumerable<Restaurant>> GetPendingRestaurantsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Restaurants
+            .AsNoTracking()
+            .Where(restaurant => !restaurant.IsApproved)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(
         Restaurant restaurant,
         CancellationToken cancellationToken = default)

@@ -1,4 +1,4 @@
-﻿using FoodDelivery.Domain.Entities;
+using FoodDelivery.Domain.Entities;
 
 namespace FoodDelivery.Application.Interfaces.Repositories;
 
@@ -16,6 +16,9 @@ public interface IRestaurantRepository
         CancellationToken cancellationToken = default);
 
     Task<IEnumerable<Restaurant>> GetOpenRestaurantsAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<IEnumerable<Restaurant>> GetPendingRestaurantsAsync(
         CancellationToken cancellationToken = default);
 
     // Commands

@@ -1,16 +1,22 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using FoodDelivery.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Http;
 
 namespace FoodDelivery.Infrastructure.Clients;
 
 public class AuthServiceClient : IAuthServiceClient
 {
     private readonly HttpClient _httpClient;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public AuthServiceClient(HttpClient httpClient)
+    public AuthServiceClient(
+        HttpClient httpClient,
+        IHttpContextAccessor httpContextAccessor)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
     }
 
     public async Task ChangeUserRoleAsync(
@@ -19,10 +25,19 @@ public class AuthServiceClient : IAuthServiceClient
         CancellationToken cancellationToken = default)
     {
         var payload = new { applicationType };
-        var response = await _httpClient.PutAsJsonAsync(
-            $"api/internal/users/{userId}/role",
-            payload,
-            cancellationToken);
+
+        using var request = new HttpRequestMessage(HttpMethod.Put, $"api/internal/users/{userId}/role")
+        {
+            Content = JsonContent.Create(payload)
+        };
+
+        var authHeader = _httpContextAccessor.HttpContext?.Request.Headers["Authorization"].FirstOrDefault();
+        if (!string.IsNullOrEmpty(authHeader) && AuthenticationHeaderValue.TryParse(authHeader, out var parsedAuthHeader))
+        {
+            request.Headers.Authorization = parsedAuthHeader;
+        }
+
+        var response = await _httpClient.SendAsync(request, cancellationToken);
 
         if (response.IsSuccessStatusCode)
         {

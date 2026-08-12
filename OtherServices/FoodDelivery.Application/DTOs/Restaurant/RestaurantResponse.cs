@@ -12,4 +12,5 @@ public class RestaurantResponse
     public TimeOnly OpeningTime { get; set; }
     public TimeOnly ClosingTime { get; set; }
     public bool IsOpen { get; set; }
+    public bool IsApproved { get; set; }
 }

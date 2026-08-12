@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using FoodDelivery.Application.DTOs.PartnerApplication;
+using FoodDelivery.Application.DTOs.Restaurant;
 using FoodDelivery.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,11 +13,16 @@ namespace FoodDelivery.WebAPI.Controllers;
 public class AdminController : ControllerBase
 {
     private readonly IPartnerApplicationService _partnerApplicationService;
+    private readonly IRestaurantService _restaurantService;
 
-    public AdminController(IPartnerApplicationService partnerApplicationService)
+    public AdminController(
+        IPartnerApplicationService partnerApplicationService,
+        IRestaurantService restaurantService)
     {
         _partnerApplicationService = partnerApplicationService
             ?? throw new ArgumentNullException(nameof(partnerApplicationService));
+        _restaurantService = restaurantService
+            ?? throw new ArgumentNullException(nameof(restaurantService));
     }
 
     /// <summary>
@@ -66,6 +72,39 @@ public class AdminController : ControllerBase
         catch (HttpRequestException ex)
         {
             return StatusCode(StatusCodes.Status502BadGateway, new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Returns all pending restaurants awaiting approval.
+    /// </summary>
+    [HttpGet("pending-restaurants")]
+    public async Task<IActionResult> GetPendingRestaurants(CancellationToken cancellationToken)
+    {
+        var restaurants = await _restaurantService.GetPendingRestaurantsAsync(cancellationToken);
+        return Ok(restaurants);
+    }
+
+    /// <summary>
+    /// Approves or deactivates a restaurant by its ID.
+    /// </summary>
+    [HttpPut("restaurants/{restaurantId:guid}/approval")]
+    public async Task<IActionResult> ToggleRestaurantApproval(
+        Guid restaurantId,
+        [FromBody] ToggleRestaurantStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _restaurantService.ToggleRestaurantStatusAsync(
+                restaurantId,
+                request.IsApproved,
+                cancellationToken);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
         }
     }
 }

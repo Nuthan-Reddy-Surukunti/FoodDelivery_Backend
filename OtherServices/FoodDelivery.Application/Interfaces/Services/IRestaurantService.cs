@@ -21,4 +21,12 @@ public interface IRestaurantService
         Guid ownerId,
         UpdateRestaurantRequest request,
         CancellationToken cancellationToken = default);
+
+    Task<IEnumerable<RestaurantSummaryResponse>> GetPendingRestaurantsAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<RestaurantResponse> ToggleRestaurantStatusAsync(
+        Guid restaurantId,
+        bool isApproved,
+        CancellationToken cancellationToken = default);
 }

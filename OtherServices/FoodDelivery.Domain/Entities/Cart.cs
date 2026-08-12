@@ -4,7 +4,7 @@ public class Cart
 {
     public Guid CartId { get; set; }
 
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; } 
 
     public Guid RestaurantId { get; set; }
 
