@@ -20,8 +20,6 @@ public class MenuItemConfigurations : IEntityTypeConfiguration<MenuItem>
 
         builder.Property(m => m.Price).IsRequired().HasPrecision(18, 2);
 
-        builder.Property(m => m.ImageUrl).HasMaxLength(250);
-
         builder.Property(m => m.IsAvailable).IsRequired();
 
         builder.Property(m => m.PreparationTime).IsRequired();
