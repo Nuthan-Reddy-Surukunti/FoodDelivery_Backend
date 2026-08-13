@@ -1,11 +1,12 @@
-namespace FoodDelivery.Domain.Entities;
+using FoodDelivery.Domain.Enums;
 
+namespace FoodDelivery.Domain.Entities;
 
 public class Order
 {
     public Guid OrderId { get; set; }
 
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
 
     public Guid RestaurantId { get; set; }
 
@@ -22,13 +23,12 @@ public class Order
     public DateTime? DeliveredAt { get; set; }
 
     public Payment? Payment { get; set; }
-    
+
     public DeliveryAssignment? DeliveryAssignment { get; set; }
 
     public Restaurant Restaurant { get; set; } = null!;
 
     public Address Address { get; set; } = null!;
 
-    public ICollection<OrderItem> OrderItems { get; set; }
-        = new List<OrderItem>();
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 }

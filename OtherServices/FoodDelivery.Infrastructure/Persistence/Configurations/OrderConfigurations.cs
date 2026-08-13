@@ -10,7 +10,7 @@ public class OrderConfigurations : IEntityTypeConfiguration<Order>
     {
         builder.HasKey(o => o.OrderId);
 
-        builder.Property(o => o.UserId).IsRequired().HasMaxLength(100);
+        builder.Property(o => o.UserId).IsRequired();
 
         builder.Property(o => o.RestaurantId).IsRequired();
 

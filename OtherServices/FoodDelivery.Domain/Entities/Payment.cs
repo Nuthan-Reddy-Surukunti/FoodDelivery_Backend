@@ -1,3 +1,4 @@
+using FoodDelivery.Domain.Enums;
 
 namespace FoodDelivery.Domain.Entities;
 
@@ -19,8 +20,6 @@ public class Payment
 
     public DateTime CreatedAt { get; set; }
 
-
     // Navigation Property
-
     public Order Order { get; set; } = null!;
 }

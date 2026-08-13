@@ -10,7 +10,7 @@ public class AddressConfigurations : IEntityTypeConfiguration<Address>
     {
         builder.HasKey(a => a.AddressId);
 
-        builder.Property(a => a.UserId).IsRequired().HasMaxLength(100);
+        builder.Property(a => a.UserId).IsRequired();
 
         builder.Property(a => a.AddressLine1).IsRequired().HasMaxLength(250);
 

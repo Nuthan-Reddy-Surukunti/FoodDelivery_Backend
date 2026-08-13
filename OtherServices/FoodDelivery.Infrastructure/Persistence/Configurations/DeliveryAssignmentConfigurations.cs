@@ -12,7 +12,7 @@ public class DeliveryAssignmentConfigurations : IEntityTypeConfiguration<Deliver
 
         builder.Property(d => d.OrderId).IsRequired();
 
-        builder.Property(d => d.DeliveryAgentId).IsRequired().HasMaxLength(100);
+        builder.Property(d => d.DeliveryAgentId).IsRequired();
 
         builder.Property(d => d.Status).IsRequired();
 
@@ -27,5 +27,7 @@ public class DeliveryAssignmentConfigurations : IEntityTypeConfiguration<Deliver
         builder.HasOne(d => d.Order).WithOne(o => o.DeliveryAssignment)
             .HasForeignKey<DeliveryAssignment>(d => d.OrderId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(d => d.OrderId).IsUnique();
     }
 }

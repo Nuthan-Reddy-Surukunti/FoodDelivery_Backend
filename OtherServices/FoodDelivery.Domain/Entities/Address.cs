@@ -4,7 +4,7 @@ public class Address
 {
     public Guid AddressId { get; set; }
 
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
 
     public string AddressLine1 { get; set; } = string.Empty;
 

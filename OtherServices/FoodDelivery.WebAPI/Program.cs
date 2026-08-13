@@ -41,6 +41,10 @@ builder.Services.AddScoped<IPartnerApplicationService, PartnerApplicationService
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
 
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IDeliveryAssignmentRepository, DeliveryAssignmentRepository>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddHttpClient<IAuthServiceClient, AuthServiceClient>(client =>

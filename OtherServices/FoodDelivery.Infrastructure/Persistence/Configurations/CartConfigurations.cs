@@ -10,7 +10,7 @@ public class CartConfigurations : IEntityTypeConfiguration<Cart>
     {
         builder.HasKey(c => c.CartId);
 
-        builder.Property(c => c.UserId).IsRequired().HasMaxLength(100);
+        builder.Property(c => c.UserId).IsRequired();
 
         builder.Property(c => c.RestaurantId).IsRequired();
 

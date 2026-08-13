@@ -1,0 +1,8 @@
+using FoodDelivery.Domain.Enums;
+
+namespace FoodDelivery.Application.DTOs.Order;
+
+public class UpdateOrderStatusRequest
+{
+    public OrderStatus Status { get; set; }
+}

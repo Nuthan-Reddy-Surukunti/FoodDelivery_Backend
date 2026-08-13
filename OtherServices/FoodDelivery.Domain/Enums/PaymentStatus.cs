@@ -1,3 +1,5 @@
+namespace FoodDelivery.Domain.Enums;
+
 public enum PaymentStatus
 {
     Pending = 0,

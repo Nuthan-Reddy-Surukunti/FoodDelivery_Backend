@@ -1,3 +1,4 @@
+using FoodDelivery.Domain.Enums;
 
 namespace FoodDelivery.Domain.Entities;
 
@@ -7,7 +8,7 @@ public class DeliveryAssignment
 
     public Guid OrderId { get; set; }
 
-    public string DeliveryAgentId { get; set; } = string.Empty;
+    public Guid DeliveryAgentId { get; set; }
 
     public DeliveryStatus Status { get; set; }
 
@@ -19,8 +20,6 @@ public class DeliveryAssignment
 
     public DateTime? DeliveredAt { get; set; }
 
-
     // Navigation Property
-
     public Order Order { get; set; } = null!;
 }
