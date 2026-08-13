@@ -10,6 +10,8 @@ public interface IOrderRepository
 
     Task<IEnumerable<Order>> GetRestaurantOrdersAsync(Guid restaurantId, CancellationToken cancellationToken = default);
 
+    Task<IEnumerable<Order>> GetAvailableOrdersForDeliveryAsync(CancellationToken cancellationToken = default);
+
     Task<Address?> GetAddressByIdAsync(Guid addressId, CancellationToken cancellationToken = default);
 
     Task AddAsync(Order order, CancellationToken cancellationToken = default);

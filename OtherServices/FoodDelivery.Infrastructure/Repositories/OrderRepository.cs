@@ -46,6 +46,18 @@ public class OrderRepository : IOrderRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IEnumerable<Order>> GetAvailableOrdersForDeliveryAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Include(o => o.OrderItems)
+            .Include(o => o.Restaurant)
+            .Include(o => o.Address)
+            .Where(o => o.OrderStatus == Domain.Enums.OrderStatus.ReadyForPickup && !_context.DeliveryAssignments.Any(d => d.OrderId == o.OrderId))
+            .OrderByDescending(o => o.OrderedAt)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<Address?> GetAddressByIdAsync(Guid addressId, CancellationToken cancellationToken = default)
     {
         return await _context.Addresses

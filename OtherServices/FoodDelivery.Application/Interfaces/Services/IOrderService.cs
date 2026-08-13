@@ -12,6 +12,8 @@ public interface IOrderService
 
     Task<IEnumerable<OrderResponse>> GetRestaurantOrdersAsync(Guid restaurantId, Guid ownerUserId, CancellationToken cancellationToken = default);
 
+    Task<IEnumerable<OrderResponse>> GetAvailableOrdersForDeliveryAsync(CancellationToken cancellationToken = default);
+
     Task<OrderResponse> UpdateOrderStatusAsync(Guid orderId, Guid userId, string userRole, UpdateOrderStatusRequest request, CancellationToken cancellationToken = default);
 
     Task<OrderResponse> ClaimDeliveryAsync(Guid orderId, Guid deliveryAgentId, CancellationToken cancellationToken = default);

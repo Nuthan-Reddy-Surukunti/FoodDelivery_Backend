@@ -45,6 +45,9 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IDeliveryAssignmentRepository, DeliveryAssignmentRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 
+builder.Services.AddScoped<IAddressRepository, AddressRepository>();
+builder.Services.AddScoped<IAddressService, AddressService>();
+
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddHttpClient<IAuthServiceClient, AuthServiceClient>(client =>

@@ -187,6 +187,12 @@ public class OrderService : IOrderService
         return orders.Select(MapToOrderResponse);
     }
 
+    public async Task<IEnumerable<OrderResponse>> GetAvailableOrdersForDeliveryAsync(CancellationToken cancellationToken = default)
+    {
+        var orders = await _orderRepository.GetAvailableOrdersForDeliveryAsync(cancellationToken);
+        return orders.Select(MapToOrderResponse);
+    }
+
     public async Task<OrderResponse> UpdateOrderStatusAsync(
         Guid orderId,
         Guid userId,
