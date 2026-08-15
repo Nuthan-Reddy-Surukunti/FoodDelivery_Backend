@@ -26,6 +26,7 @@ public class CartRepository : ICartRepository
     {
         return await _context.CartItems
             .Include(ci => ci.Cart)
+                .ThenInclude(c => c.CartItems)
             .Include(ci => ci.MenuItem)
             .FirstOrDefaultAsync(ci => ci.CartItemId == cartItemId, cancellationToken);
     }

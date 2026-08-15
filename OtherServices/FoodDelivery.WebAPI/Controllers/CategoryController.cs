@@ -69,17 +69,15 @@ public class CategoryController : ControllerBase
     }
 
     [HttpPut("categories/{categoryId:guid}")]
-    [HttpPut("restaurants/{restaurantId:guid}/categories/{categoryId:guid}")]
     [Authorize(Roles = "RestaurantOwner")]
     public async Task<IActionResult> UpdateCategory(
         Guid categoryId,
         [FromBody] CategoryRequest request,
-        Guid restaurantId = default,
         CancellationToken cancellationToken = default)
     {
         try
         {
-            var result = await _categoryService.UpdateCategoryAsync(categoryId, restaurantId, request, cancellationToken);
+            var result = await _categoryService.UpdateCategoryAsync(categoryId, request, cancellationToken);
             return Ok(result);
         }
         catch (KeyNotFoundException ex)
@@ -93,16 +91,14 @@ public class CategoryController : ControllerBase
     }
 
     [HttpDelete("categories/{categoryId:guid}")]
-    [HttpDelete("restaurants/{restaurantId:guid}/categories/{categoryId:guid}")]
     [Authorize(Roles = "RestaurantOwner")]
     public async Task<IActionResult> DeleteCategory(
         Guid categoryId,
-        Guid restaurantId = default,
         CancellationToken cancellationToken = default)
     {
         try
         {
-            await _categoryService.DeleteCategoryAsync(categoryId, restaurantId, cancellationToken);
+            await _categoryService.DeleteCategoryAsync(categoryId, cancellationToken);
             return NoContent();
         }
         catch (KeyNotFoundException ex)

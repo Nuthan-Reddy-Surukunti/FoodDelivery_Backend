@@ -19,12 +19,10 @@ public interface ICategoryService
 
     Task<CategoryResponse> UpdateCategoryAsync(
         Guid categoryId,
-        Guid restaurantId,
         CategoryRequest request,
         CancellationToken cancellationToken = default);
 
     Task DeleteCategoryAsync(
         Guid categoryId,
-        Guid restaurantId,
         CancellationToken cancellationToken = default);
 }

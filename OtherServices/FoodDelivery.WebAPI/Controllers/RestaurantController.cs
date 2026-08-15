@@ -49,8 +49,15 @@ public class RestaurantController : ControllerBase
             return Unauthorized();
         }
 
-        var result = await _restaurantService.CreateRestaurantAsync(ownerId, request, cancellationToken);
-        return CreatedAtAction(nameof(GetRestaurantById), new { restaurantId = result.RestaurantId }, result);
+        try
+        {
+            var result = await _restaurantService.CreateRestaurantAsync(ownerId, request, cancellationToken);
+            return CreatedAtAction(nameof(GetRestaurantById), new { restaurantId = result.RestaurantId }, result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPut("{restaurantId:guid}")]
@@ -67,7 +74,22 @@ public class RestaurantController : ControllerBase
             return Unauthorized();
         }
 
-        var result = await _restaurantService.UpdateRestaurantAsync(restaurantId, ownerId, request, cancellationToken);
-        return Ok(result);
+        try
+        {
+            var result = await _restaurantService.UpdateRestaurantAsync(restaurantId, ownerId, request, cancellationToken);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

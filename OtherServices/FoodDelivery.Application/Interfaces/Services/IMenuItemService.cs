@@ -19,12 +19,10 @@ public interface IMenuItemService
 
     Task<MenuItemResponse> UpdateMenuItemAsync(
         Guid menuItemId,
-        Guid categoryId,
         MenuItemRequest request,
         CancellationToken cancellationToken = default);
 
     Task DeleteMenuItemAsync(
         Guid menuItemId,
-        Guid categoryId,
         CancellationToken cancellationToken = default);
 }

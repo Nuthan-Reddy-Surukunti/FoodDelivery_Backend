@@ -88,7 +88,6 @@ public class CategoryService : ICategoryService
 
     public async Task<CategoryResponse> UpdateCategoryAsync(
         Guid categoryId,
-        Guid restaurantId,
         CategoryRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -98,21 +97,8 @@ public class CategoryService : ICategoryService
             throw new KeyNotFoundException($"Category with ID '{categoryId}' was not found.");
         }
 
-        var targetRestaurantId = restaurantId != Guid.Empty ? restaurantId : category.RestaurantId;
-
-        if (category.RestaurantId != targetRestaurantId)
-        {
-            throw new InvalidOperationException($"Category with ID '{categoryId}' does not belong to restaurant '{targetRestaurantId}'.");
-        }
-
-        var restaurantExists = await _restaurantRepository.ExistsAsync(targetRestaurantId, cancellationToken);
-        if (!restaurantExists)
-        {
-            throw new KeyNotFoundException($"Restaurant with ID '{targetRestaurantId}' was not found.");
-        }
-
         var isDuplicate = await _categoryRepository.ExistsByNameAsync(
-            targetRestaurantId,
+            category.RestaurantId,
             request.Name,
             excludeCategoryId: categoryId,
             cancellationToken: cancellationToken);
@@ -133,18 +119,12 @@ public class CategoryService : ICategoryService
 
     public async Task DeleteCategoryAsync(
         Guid categoryId,
-        Guid restaurantId,
         CancellationToken cancellationToken = default)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId, cancellationToken);
         if (category == null)
         {
             throw new KeyNotFoundException($"Category with ID '{categoryId}' was not found.");
-        }
-
-        if (restaurantId != Guid.Empty && category.RestaurantId != restaurantId)
-        {
-            throw new InvalidOperationException($"Category with ID '{categoryId}' does not belong to restaurant '{restaurantId}'.");
         }
 
         _categoryRepository.Delete(category);

@@ -82,17 +82,16 @@ public class CartService : ICartService
                 CartId = cart.CartId,
                 MenuItemId = request.MenuItemId,
                 Quantity = request.Quantity,
-                AddedAt = DateTime.UtcNow,
-                MenuItem = menuItem
+                AddedAt = DateTime.UtcNow
             };
 
             await _cartRepository.AddCartItemAsync(cartItem, cancellationToken);
-            cart.CartItems.Add(cartItem);
         }
 
         await _cartRepository.SaveChangesAsync(cancellationToken);
 
-        return MapToCartResponse(cart);
+        var updatedCart = await _cartRepository.GetByUserIdAsync(userId, cancellationToken);
+        return MapToCartResponse(updatedCart!);
     }
 
     public async Task<CartResponse?> GetCartAsync(

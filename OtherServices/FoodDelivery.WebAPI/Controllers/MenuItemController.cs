@@ -69,17 +69,15 @@ public class MenuItemController : ControllerBase
     }
 
     [HttpPut("menu-items/{menuItemId:guid}")]
-    [HttpPut("categories/{categoryId:guid}/menu-items/{menuItemId:guid}")]
     [Authorize(Roles = "RestaurantOwner")]
     public async Task<IActionResult> UpdateMenuItem(
         Guid menuItemId,
         [FromBody] MenuItemRequest request,
-        Guid categoryId = default,
         CancellationToken cancellationToken = default)
     {
         try
         {
-            var result = await _menuItemService.UpdateMenuItemAsync(menuItemId, categoryId, request, cancellationToken);
+            var result = await _menuItemService.UpdateMenuItemAsync(menuItemId, request, cancellationToken);
             return Ok(result);
         }
         catch (KeyNotFoundException ex)
@@ -93,16 +91,14 @@ public class MenuItemController : ControllerBase
     }
 
     [HttpDelete("menu-items/{menuItemId:guid}")]
-    [HttpDelete("categories/{categoryId:guid}/menu-items/{menuItemId:guid}")]
     [Authorize(Roles = "RestaurantOwner")]
     public async Task<IActionResult> DeleteMenuItem(
         Guid menuItemId,
-        Guid categoryId = default,
         CancellationToken cancellationToken = default)
     {
         try
         {
-            await _menuItemService.DeleteMenuItemAsync(menuItemId, categoryId, cancellationToken);
+            await _menuItemService.DeleteMenuItemAsync(menuItemId, cancellationToken);
             return NoContent();
         }
         catch (KeyNotFoundException ex)

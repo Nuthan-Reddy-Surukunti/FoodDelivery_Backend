@@ -87,7 +87,6 @@ public class MenuItemService : IMenuItemService
 
     public async Task<MenuItemResponse> UpdateMenuItemAsync(
         Guid menuItemId,
-        Guid categoryId,
         MenuItemRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -97,21 +96,8 @@ public class MenuItemService : IMenuItemService
             throw new KeyNotFoundException($"Menu item with ID '{menuItemId}' was not found.");
         }
 
-        var targetCategoryId = categoryId != Guid.Empty ? categoryId : menuItem.CategoryId;
-
-        if (menuItem.CategoryId != targetCategoryId)
-        {
-            throw new InvalidOperationException($"Menu item with ID '{menuItemId}' does not belong to category '{targetCategoryId}'.");
-        }
-
-        var categoryExists = await _categoryRepository.ExistsAsync(targetCategoryId, cancellationToken);
-        if (!categoryExists)
-        {
-            throw new KeyNotFoundException($"Category with ID '{targetCategoryId}' was not found.");
-        }
-
         var isDuplicate = await _menuItemRepository.ExistsByNameAsync(
-            targetCategoryId,
+            menuItem.CategoryId,
             request.Name,
             excludeMenuItemId: menuItemId,
             cancellationToken: cancellationToken);
@@ -135,18 +121,12 @@ public class MenuItemService : IMenuItemService
 
     public async Task DeleteMenuItemAsync(
         Guid menuItemId,
-        Guid categoryId,
         CancellationToken cancellationToken = default)
     {
         var menuItem = await _menuItemRepository.GetByIdAsync(menuItemId, cancellationToken);
         if (menuItem == null)
         {
             throw new KeyNotFoundException($"Menu item with ID '{menuItemId}' was not found.");
-        }
-
-        if (categoryId != Guid.Empty && menuItem.CategoryId != categoryId)
-        {
-            throw new InvalidOperationException($"Menu item with ID '{menuItemId}' does not belong to category '{categoryId}'.");
         }
 
         _menuItemRepository.Delete(menuItem);
