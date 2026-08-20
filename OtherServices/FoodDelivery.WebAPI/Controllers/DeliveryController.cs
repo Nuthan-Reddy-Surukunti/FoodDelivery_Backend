@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using FoodDelivery.Application.DTOs.Delivery;
 using FoodDelivery.Application.Interfaces.Services;
+using FoodDelivery.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -22,8 +23,15 @@ public class DeliveryController : ControllerBase
     [HttpGet("available-orders")]
     public async Task<IActionResult> GetAvailableOrders(CancellationToken cancellationToken)
     {
-        var orders = await _orderService.GetAvailableOrdersForDeliveryAsync(cancellationToken);
-        return Ok(orders);
+        try
+        {
+            var orders = await _orderService.GetAvailableOrdersForDeliveryAsync(cancellationToken);
+            return Ok(orders);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpPost("{orderId:guid}/claim")]
@@ -42,6 +50,10 @@ public class DeliveryController : ControllerBase
             var result = await _orderService.ClaimDeliveryAsync(orderId, deliveryAgentId, cancellationToken);
             return Ok(result);
         }
+        catch (OrderAlreadyClaimedException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (KeyNotFoundException ex)
         {
             return NotFound(new { message = ex.Message });
@@ -49,6 +61,10 @@ public class DeliveryController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
         }
     }
 
@@ -80,6 +96,10 @@ public class DeliveryController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
         }
     }
 

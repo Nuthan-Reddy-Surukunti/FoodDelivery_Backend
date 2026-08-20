@@ -3,6 +3,7 @@ using FoodDelivery.Application.Interfaces.Repositories;
 using FoodDelivery.Application.Interfaces.Services;
 using FoodDelivery.Domain.Entities;
 using FoodDelivery.Domain.Enums;
+using FoodDelivery.Domain.Exceptions;
 
 namespace FoodDelivery.Application.Services;
 
@@ -29,7 +30,7 @@ public class PartnerApplicationService : IPartnerApplicationService
         var alreadyExists = await _partnerApplicationRepository.ExistsByUserIdAsync(userId, cancellationToken);
         if (alreadyExists)
         {
-            throw new InvalidOperationException(
+            throw new DuplicatePartnerApplicationException(
                 $"User with ID '{userId}' already has an existing partner application.");
         }
 

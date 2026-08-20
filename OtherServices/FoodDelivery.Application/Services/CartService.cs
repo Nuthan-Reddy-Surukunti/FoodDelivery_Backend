@@ -2,6 +2,7 @@ using FoodDelivery.Application.DTOs.Cart;
 using FoodDelivery.Application.Interfaces.Repositories;
 using FoodDelivery.Application.Interfaces.Services;
 using FoodDelivery.Domain.Entities;
+using FoodDelivery.Domain.Exceptions;
 
 namespace FoodDelivery.Application.Services;
 
@@ -36,7 +37,7 @@ public class CartService : ICartService
 
         if (!menuItem.IsAvailable)
         {
-            throw new InvalidOperationException($"Menu item '{menuItem.Name}' is currently not available.");
+            throw new MenuItemUnavailableException(menuItem.Name);
         }
 
         var cart = await _cartRepository.GetByUserIdAsync(userId, cancellationToken);
@@ -62,8 +63,7 @@ public class CartService : ICartService
             }
             else if (cart.RestaurantId != menuItem.RestaurantId)
             {
-                throw new InvalidOperationException(
-                    "Cannot add items from a different restaurant. Please clear your current cart first.");
+                throw new MixedRestaurantCartException();
             }
         }
 

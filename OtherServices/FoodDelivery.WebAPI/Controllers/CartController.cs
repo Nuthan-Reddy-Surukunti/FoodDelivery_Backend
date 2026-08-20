@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using FoodDelivery.Application.DTOs.Cart;
 using FoodDelivery.Application.Interfaces.Services;
+using FoodDelivery.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +36,14 @@ public class CartController : ControllerBase
             var result = await _cartService.AddItemAsync(userId, request, cancellationToken);
             return Ok(result);
         }
+        catch (MixedRestaurantCartException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (MenuItemUnavailableException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (KeyNotFoundException ex)
         {
             return NotFound(new { message = ex.Message });
@@ -47,6 +56,10 @@ public class CartController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpGet]
@@ -58,13 +71,20 @@ public class CartController : ControllerBase
             return Unauthorized();
         }
 
-        var cart = await _cartService.GetCartAsync(userId, cancellationToken);
-        if (cart == null)
+        try
         {
-            return NotFound(new { message = "Cart not found." });
-        }
+            var cart = await _cartService.GetCartAsync(userId, cancellationToken);
+            if (cart == null)
+            {
+                return NotFound(new { message = "Cart not found." });
+            }
 
-        return Ok(cart);
+            return Ok(cart);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpPut("items/{cartItemId:guid}")]
@@ -100,6 +120,10 @@ public class CartController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpDelete("items/{cartItemId:guid}")]
@@ -130,6 +154,10 @@ public class CartController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpDelete]
@@ -153,6 +181,10 @@ public class CartController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
         }
     }
 

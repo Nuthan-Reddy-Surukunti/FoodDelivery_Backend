@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using FoodDelivery.Application.DTOs.Order;
 using FoodDelivery.Application.Interfaces.Services;
+using FoodDelivery.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +36,10 @@ public class OrderController : ControllerBase
             var result = await _orderService.CreateOrderAsync(userId, request, cancellationToken);
             return CreatedAtAction(nameof(GetOrderById), new { orderId = result.OrderId }, result);
         }
+        catch (MenuItemUnavailableException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (KeyNotFoundException ex)
         {
             return NotFound(new { message = ex.Message });
@@ -51,6 +56,10 @@ public class OrderController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpGet("my-orders")]
@@ -63,8 +72,15 @@ public class OrderController : ControllerBase
             return Unauthorized();
         }
 
-        var orders = await _orderService.GetCustomerOrdersAsync(userId, cancellationToken);
-        return Ok(orders);
+        try
+        {
+            var orders = await _orderService.GetCustomerOrdersAsync(userId, cancellationToken);
+            return Ok(orders);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpGet("{orderId:guid}")]
@@ -95,6 +111,10 @@ public class OrderController : ControllerBase
         {
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpPut("{orderId:guid}/cancel")]
@@ -115,6 +135,10 @@ public class OrderController : ControllerBase
             var result = await _orderService.UpdateOrderStatusAsync(orderId, userId, "Customer", request, cancellationToken);
             return Ok(result);
         }
+        catch (InvalidOrderStatusTransitionException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (KeyNotFoundException ex)
         {
             return NotFound(new { message = ex.Message });
@@ -126,6 +150,10 @@ public class OrderController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
         }
     }
 
@@ -154,6 +182,10 @@ public class OrderController : ControllerBase
         {
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
+        }
     }
 
     [HttpPut("{orderId:guid}/status")]
@@ -176,6 +208,10 @@ public class OrderController : ControllerBase
             var result = await _orderService.UpdateOrderStatusAsync(orderId, userId, role, request, cancellationToken);
             return Ok(result);
         }
+        catch (InvalidOrderStatusTransitionException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (KeyNotFoundException ex)
         {
             return NotFound(new { message = ex.Message });
@@ -187,6 +223,10 @@ public class OrderController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
         }
     }
 

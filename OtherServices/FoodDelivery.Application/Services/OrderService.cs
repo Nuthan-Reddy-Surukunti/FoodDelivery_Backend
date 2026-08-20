@@ -4,6 +4,7 @@ using FoodDelivery.Application.Interfaces.Repositories;
 using FoodDelivery.Application.Interfaces.Services;
 using FoodDelivery.Domain.Entities;
 using FoodDelivery.Domain.Enums;
+using FoodDelivery.Domain.Exceptions;
 
 namespace FoodDelivery.Application.Services;
 
@@ -62,7 +63,7 @@ public class OrderService : IOrderService
 
             if (!cartItem.MenuItem.IsAvailable)
             {
-                throw new InvalidOperationException($"Menu item '{cartItem.MenuItem.Name}' is currently unavailable.");
+                throw new MenuItemUnavailableException(cartItem.MenuItem.Name);
             }
         }
 
@@ -221,7 +222,7 @@ public class OrderService : IOrderService
 
             if (order.OrderStatus != OrderStatus.Placed)
             {
-                throw new InvalidOperationException("Orders can only be cancelled while in 'Placed' status.");
+                throw new InvalidOrderStatusTransitionException("Orders can only be cancelled while in 'Placed' status.");
             }
 
             order.OrderStatus = OrderStatus.Cancelled;
@@ -236,7 +237,7 @@ public class OrderService : IOrderService
 
             if (request.Status == OrderStatus.OutForDelivery || request.Status == OrderStatus.Delivered)
             {
-                throw new InvalidOperationException("Restaurant owners cannot transition orders to delivery statuses.");
+                throw new InvalidOrderStatusTransitionException("Restaurant owners cannot transition orders to delivery statuses.");
             }
 
             ValidateRestaurantStatusTransition(order.OrderStatus, request.Status);
@@ -277,7 +278,7 @@ public class OrderService : IOrderService
         var isAlreadyAssigned = await _deliveryAssignmentRepository.IsOrderAssignedAsync(orderId, cancellationToken);
         if (isAlreadyAssigned || order.DeliveryAssignment != null)
         {
-            throw new InvalidOperationException("This order has already been claimed by another delivery partner.");
+            throw new OrderAlreadyClaimedException();
         }
 
         var assignment = new DeliveryAssignment
@@ -394,7 +395,7 @@ public class OrderService : IOrderService
 
         if (!isValid)
         {
-            throw new InvalidOperationException($"Invalid order status transition from {current} to {target}.");
+            throw new InvalidOrderStatusTransitionException($"Invalid order status transition from {current} to {target}.");
         }
     }
 
@@ -413,7 +414,7 @@ public class OrderService : IOrderService
 
         if (!isValid)
         {
-            throw new InvalidOperationException($"Invalid order status transition from {current} to {target}.");
+            throw new InvalidOrderStatusTransitionException($"Invalid order status transition from {current} to {target}.");
         }
     }
 

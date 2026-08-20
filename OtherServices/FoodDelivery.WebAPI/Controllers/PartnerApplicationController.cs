@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using FoodDelivery.Application.DTOs.PartnerApplication;
 using FoodDelivery.Application.Interfaces.Services;
+using FoodDelivery.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FoodDelivery.WebAPI.Controllers;
@@ -40,9 +42,17 @@ public class PartnerApplicationController : ControllerBase
             var result = await _partnerApplicationService.ApplyAsync(userId, request, cancellationToken);
             return CreatedAtAction(nameof(Apply), new { applicationId = result.PartnerApplicationId }, result);
         }
+        catch (DuplicatePartnerApplicationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An unexpected error occurred.", details = ex.Message });
         }
     }
 }
