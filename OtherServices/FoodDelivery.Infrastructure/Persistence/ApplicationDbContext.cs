@@ -1,7 +1,6 @@
 namespace FoodDelivery.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using FoodDelivery.Domain.Entities;
-using System.Security.Cryptography;
 
 public class ApplicationDbContext : DbContext
 {

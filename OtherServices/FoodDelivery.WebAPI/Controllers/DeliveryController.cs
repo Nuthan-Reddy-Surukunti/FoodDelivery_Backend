@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using FoodDelivery.Application.DTOs.Delivery;
 using FoodDelivery.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -51,9 +52,10 @@ public class DeliveryController : ControllerBase
         }
     }
 
-    [HttpPut("{orderId:guid}/accept")]
-    public async Task<IActionResult> AcceptDelivery(
+    [HttpPut("{orderId:guid}/status")]
+    public async Task<IActionResult> UpdateDeliveryStatus(
         Guid orderId,
+        [FromBody] FoodDelivery.Application.DTOs.Delivery.UpdateDeliveryStatusRequest request,
         CancellationToken cancellationToken)
     {
         var deliveryAgentId = GetUserId();
@@ -64,97 +66,7 @@ public class DeliveryController : ControllerBase
 
         try
         {
-            var result = await _orderService.AcceptDeliveryAsync(orderId, deliveryAgentId, cancellationToken);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-    }
-
-    [HttpPut("{orderId:guid}/pickup")]
-    public async Task<IActionResult> PickupOrder(
-        Guid orderId,
-        CancellationToken cancellationToken)
-    {
-        var deliveryAgentId = GetUserId();
-        if (deliveryAgentId == Guid.Empty)
-        {
-            return Unauthorized();
-        }
-
-        try
-        {
-            var result = await _orderService.PickupOrderAsync(orderId, deliveryAgentId, cancellationToken);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-    }
-
-    [HttpPut("{orderId:guid}/out-for-delivery")]
-    public async Task<IActionResult> MarkOutForDelivery(
-        Guid orderId,
-        CancellationToken cancellationToken)
-    {
-        var deliveryAgentId = GetUserId();
-        if (deliveryAgentId == Guid.Empty)
-        {
-            return Unauthorized();
-        }
-
-        try
-        {
-            var result = await _orderService.MarkOutForDeliveryAsync(orderId, deliveryAgentId, cancellationToken);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-    }
-
-    [HttpPut("{orderId:guid}/complete")]
-    public async Task<IActionResult> CompleteDelivery(
-        Guid orderId,
-        CancellationToken cancellationToken)
-    {
-        var deliveryAgentId = GetUserId();
-        if (deliveryAgentId == Guid.Empty)
-        {
-            return Unauthorized();
-        }
-
-        try
-        {
-            var result = await _orderService.CompleteDeliveryAsync(orderId, deliveryAgentId, cancellationToken);
+            var result = await _orderService.UpdateDeliveryStatusAsync(orderId, deliveryAgentId, request, cancellationToken);
             return Ok(result);
         }
         catch (KeyNotFoundException ex)

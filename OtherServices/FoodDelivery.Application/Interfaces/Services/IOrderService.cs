@@ -18,11 +18,5 @@ public interface IOrderService
 
     Task<OrderResponse> ClaimDeliveryAsync(Guid orderId, Guid deliveryAgentId, CancellationToken cancellationToken = default);
 
-    Task<OrderResponse> AcceptDeliveryAsync(Guid orderId, Guid deliveryAgentId, CancellationToken cancellationToken = default);
-
-    Task<OrderResponse> PickupOrderAsync(Guid orderId, Guid deliveryAgentId, CancellationToken cancellationToken = default);
-
-    Task<OrderResponse> MarkOutForDeliveryAsync(Guid orderId, Guid deliveryAgentId, CancellationToken cancellationToken = default);
-
-    Task<OrderResponse> CompleteDeliveryAsync(Guid orderId, Guid deliveryAgentId, CancellationToken cancellationToken = default);
+    Task<OrderResponse> UpdateDeliveryStatusAsync(Guid orderId, Guid deliveryAgentId, FoodDelivery.Application.DTOs.Delivery.UpdateDeliveryStatusRequest request, CancellationToken cancellationToken = default);
 }

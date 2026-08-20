@@ -1,3 +1,4 @@
+using FoodDelivery.Application.DTOs.Delivery;
 using FoodDelivery.Application.DTOs.Order;
 using FoodDelivery.Application.Interfaces.Repositories;
 using FoodDelivery.Application.Interfaces.Services;
@@ -295,125 +296,88 @@ public class OrderService : IOrderService
         return MapToOrderResponse(order);
     }
 
-    public async Task<OrderResponse> AcceptDeliveryAsync(
+    public async Task<OrderResponse> UpdateDeliveryStatusAsync(
         Guid orderId,
         Guid deliveryAgentId,
+        FoodDelivery.Application.DTOs.Delivery.UpdateDeliveryStatusRequest request,
         CancellationToken cancellationToken = default)
     {
         var assignment = await _deliveryAssignmentRepository.GetByOrderIdAsync(orderId, cancellationToken);
-        if (assignment == null || assignment.DeliveryAgentId != deliveryAgentId)
+        if (assignment == null)
+        {
+            throw new KeyNotFoundException($"Delivery assignment for order ID '{orderId}' was not found.");
+        }
+
+        if (assignment.DeliveryAgentId != deliveryAgentId)
         {
             throw new UnauthorizedAccessException("You are not assigned to this delivery.");
         }
-
-        if (assignment.Status != DeliveryStatus.Assigned)
-        {
-            throw new InvalidOperationException("Delivery can only be accepted when in 'Assigned' status.");
-        }
-
-        assignment.Status = DeliveryStatus.Accepted;
-        assignment.AcceptedAt = DateTime.UtcNow;
-
-        _deliveryAssignmentRepository.Update(assignment);
-        await _deliveryAssignmentRepository.SaveChangesAsync(cancellationToken);
-
-        var order = await _orderRepository.GetByIdAsync(orderId, cancellationToken);
-        return MapToOrderResponse(order!);
-    }
-
-    public async Task<OrderResponse> PickupOrderAsync(
-        Guid orderId,
-        Guid deliveryAgentId,
-        CancellationToken cancellationToken = default)
-    {
-        var assignment = await _deliveryAssignmentRepository.GetByOrderIdAsync(orderId, cancellationToken);
-        if (assignment == null || assignment.DeliveryAgentId != deliveryAgentId)
-        {
-            throw new UnauthorizedAccessException("You are not assigned to this delivery.");
-        }
-
-        if (assignment.Status != DeliveryStatus.Accepted)
-        {
-            throw new InvalidOperationException("Order can only be picked up when delivery is in 'Accepted' status.");
-        }
-
-        assignment.Status = DeliveryStatus.PickedUp;
-        assignment.PickedUpAt = DateTime.UtcNow;
-
-        _deliveryAssignmentRepository.Update(assignment);
-        await _deliveryAssignmentRepository.SaveChangesAsync(cancellationToken);
-
-        var order = await _orderRepository.GetByIdAsync(orderId, cancellationToken);
-        return MapToOrderResponse(order!);
-    }
-
-    public async Task<OrderResponse> MarkOutForDeliveryAsync(
-        Guid orderId,
-        Guid deliveryAgentId,
-        CancellationToken cancellationToken = default)
-    {
-        var assignment = await _deliveryAssignmentRepository.GetByOrderIdAsync(orderId, cancellationToken);
-        if (assignment == null || assignment.DeliveryAgentId != deliveryAgentId)
-        {
-            throw new UnauthorizedAccessException("You are not assigned to this delivery.");
-        }
-
-        if (assignment.Status != DeliveryStatus.PickedUp)
-        {
-            throw new InvalidOperationException("Delivery can only be marked 'OutForDelivery' when in 'PickedUp' status.");
-        }
-
-        assignment.Status = DeliveryStatus.OutForDelivery;
-        _deliveryAssignmentRepository.Update(assignment);
 
         var order = await _orderRepository.GetByIdAsync(orderId, cancellationToken);
         if (order == null)
         {
             throw new KeyNotFoundException($"Order with ID '{orderId}' was not found.");
-        }
-
-        order.OrderStatus = OrderStatus.OutForDelivery;
-        _orderRepository.Update(order);
-
-        await _orderRepository.SaveChangesAsync(cancellationToken);
-        await _deliveryAssignmentRepository.SaveChangesAsync(cancellationToken);
-
-        return MapToOrderResponse(order);
-    }
-
-    public async Task<OrderResponse> CompleteDeliveryAsync(
-        Guid orderId,
-        Guid deliveryAgentId,
-        CancellationToken cancellationToken = default)
-    {
-        var assignment = await _deliveryAssignmentRepository.GetByOrderIdAsync(orderId, cancellationToken);
-        if (assignment == null || assignment.DeliveryAgentId != deliveryAgentId)
-        {
-            throw new UnauthorizedAccessException("You are not assigned to this delivery.");
-        }
-
-        if (assignment.Status != DeliveryStatus.OutForDelivery)
-        {
-            throw new InvalidOperationException("Delivery can only be completed when in 'OutForDelivery' status.");
         }
 
         var now = DateTime.UtcNow;
-        assignment.Status = DeliveryStatus.Delivered;
-        assignment.DeliveredAt = now;
-        _deliveryAssignmentRepository.Update(assignment);
 
-        var order = await _orderRepository.GetByIdAsync(orderId, cancellationToken);
-        if (order == null)
+        switch (request.Status)
         {
-            throw new KeyNotFoundException($"Order with ID '{orderId}' was not found.");
+            case DeliveryStatus.Accepted:
+                if (assignment.Status != DeliveryStatus.Assigned)
+                {
+                    throw new InvalidOperationException("Delivery can only be accepted when in 'Assigned' status.");
+                }
+                assignment.Status = DeliveryStatus.Accepted;
+                assignment.AcceptedAt = now;
+                _deliveryAssignmentRepository.Update(assignment);
+                await _deliveryAssignmentRepository.SaveChangesAsync(cancellationToken);
+                break;
+
+            case DeliveryStatus.PickedUp:
+                if (assignment.Status != DeliveryStatus.Accepted)
+                {
+                    throw new InvalidOperationException("Order can only be picked up when delivery is in 'Accepted' status.");
+                }
+                assignment.Status = DeliveryStatus.PickedUp;
+                assignment.PickedUpAt = now;
+                _deliveryAssignmentRepository.Update(assignment);
+                await _deliveryAssignmentRepository.SaveChangesAsync(cancellationToken);
+                break;
+
+            case DeliveryStatus.OutForDelivery:
+                if (assignment.Status != DeliveryStatus.PickedUp)
+                {
+                    throw new InvalidOperationException("Delivery can only be marked 'OutForDelivery' when in 'PickedUp' status.");
+                }
+                assignment.Status = DeliveryStatus.OutForDelivery;
+                order.OrderStatus = OrderStatus.OutForDelivery;
+
+                _deliveryAssignmentRepository.Update(assignment);
+                _orderRepository.Update(order);
+                await _orderRepository.SaveChangesAsync(cancellationToken);
+                await _deliveryAssignmentRepository.SaveChangesAsync(cancellationToken);
+                break;
+
+            case DeliveryStatus.Delivered:
+                if (assignment.Status != DeliveryStatus.OutForDelivery)
+                {
+                    throw new InvalidOperationException("Delivery can only be completed when in 'OutForDelivery' status.");
+                }
+                assignment.Status = DeliveryStatus.Delivered;
+                assignment.DeliveredAt = now;
+                order.OrderStatus = OrderStatus.Delivered;
+                order.DeliveredAt = now;
+
+                _deliveryAssignmentRepository.Update(assignment);
+                _orderRepository.Update(order);
+                await _orderRepository.SaveChangesAsync(cancellationToken);
+                await _deliveryAssignmentRepository.SaveChangesAsync(cancellationToken);
+                break;
+
+            default:
+                throw new InvalidOperationException($"Invalid delivery status transition from {assignment.Status} to {request.Status}.");
         }
-
-        order.OrderStatus = OrderStatus.Delivered;
-        order.DeliveredAt = now;
-        _orderRepository.Update(order);
-
-        await _orderRepository.SaveChangesAsync(cancellationToken);
-        await _deliveryAssignmentRepository.SaveChangesAsync(cancellationToken);
 
         return MapToOrderResponse(order);
     }
