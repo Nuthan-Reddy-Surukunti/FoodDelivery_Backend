@@ -6,9 +6,4 @@ public class MenuItemUnavailableException : Exception
         : base($"Menu item '{itemName}' is currently unavailable.")
     {
     }
-
-    public MenuItemUnavailableException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
 }

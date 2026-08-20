@@ -11,9 +11,4 @@ public class OrderAlreadyClaimedException : Exception
         : base(message)
     {
     }
-
-    public OrderAlreadyClaimedException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
 }

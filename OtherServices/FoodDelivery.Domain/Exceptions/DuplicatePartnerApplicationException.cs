@@ -6,9 +6,4 @@ public class DuplicatePartnerApplicationException : Exception
         : base(message)
     {
     }
-
-    public DuplicatePartnerApplicationException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
 }

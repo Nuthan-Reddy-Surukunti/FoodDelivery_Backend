@@ -6,9 +6,4 @@ public class InvalidOrderStatusTransitionException : Exception
         : base(message)
     {
     }
-
-    public InvalidOrderStatusTransitionException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
 }
