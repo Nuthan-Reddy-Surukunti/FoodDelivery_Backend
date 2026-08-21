@@ -1,6 +1,7 @@
 using FoodDelivery.Application.DTOs.Category;
 using FoodDelivery.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FoodDelivery.WebAPI.Controllers;
@@ -36,6 +37,12 @@ public class CategoryController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpGet("restaurants/{restaurantId:guid}/categories")]
@@ -52,6 +59,12 @@ public class CategoryController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpGet("categories/{categoryId:guid}")]
@@ -59,13 +72,22 @@ public class CategoryController : ControllerBase
         Guid categoryId,
         CancellationToken cancellationToken)
     {
-        var category = await _categoryService.GetCategoryByIdAsync(categoryId, cancellationToken);
-        if (category == null)
+        try
         {
-            return NotFound();
-        }
+            var category = await _categoryService.GetCategoryByIdAsync(categoryId, cancellationToken);
+            if (category == null)
+            {
+                return NotFound();
+            }
 
-        return Ok(category);
+            return Ok(category);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpPut("categories/{categoryId:guid}")]
@@ -88,6 +110,12 @@ public class CategoryController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpDelete("categories/{categoryId:guid}")]
@@ -109,5 +137,12 @@ public class CategoryController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 }
+

@@ -1,6 +1,7 @@
 using FoodDelivery.Application.DTOs.MenuItem;
 using FoodDelivery.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FoodDelivery.WebAPI.Controllers;
@@ -36,6 +37,12 @@ public class MenuItemController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpGet("categories/{categoryId:guid}/menu-items")]
@@ -52,6 +59,12 @@ public class MenuItemController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpGet("menu-items/{menuItemId:guid}")]
@@ -59,13 +72,22 @@ public class MenuItemController : ControllerBase
         Guid menuItemId,
         CancellationToken cancellationToken)
     {
-        var menuItem = await _menuItemService.GetMenuItemByIdAsync(menuItemId, cancellationToken);
-        if (menuItem == null)
+        try
         {
-            return NotFound();
-        }
+            var menuItem = await _menuItemService.GetMenuItemByIdAsync(menuItemId, cancellationToken);
+            if (menuItem == null)
+            {
+                return NotFound();
+            }
 
-        return Ok(menuItem);
+            return Ok(menuItem);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpPut("menu-items/{menuItemId:guid}")]
@@ -88,6 +110,12 @@ public class MenuItemController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpDelete("menu-items/{menuItemId:guid}")]
@@ -109,5 +137,12 @@ public class MenuItemController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 }
+

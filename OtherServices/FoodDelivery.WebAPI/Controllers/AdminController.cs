@@ -3,6 +3,7 @@ using FoodDelivery.Application.DTOs.PartnerApplication;
 using FoodDelivery.Application.DTOs.Restaurant;
 using FoodDelivery.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FoodDelivery.WebAPI.Controllers;
@@ -31,8 +32,17 @@ public class AdminController : ControllerBase
     [HttpGet("pending-applications")]
     public async Task<IActionResult> GetPendingApplications(CancellationToken cancellationToken)
     {
-        var applications = await _partnerApplicationService.GetPendingApplicationsAsync(cancellationToken);
-        return Ok(applications);
+        try
+        {
+            var applications = await _partnerApplicationService.GetPendingApplicationsAsync(cancellationToken);
+            return Ok(applications);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     /// <summary>
@@ -73,6 +83,12 @@ public class AdminController : ControllerBase
         {
             return StatusCode(StatusCodes.Status502BadGateway, new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     /// <summary>
@@ -81,8 +97,17 @@ public class AdminController : ControllerBase
     [HttpGet("pending-restaurants")]
     public async Task<IActionResult> GetPendingRestaurants(CancellationToken cancellationToken)
     {
-        var restaurants = await _restaurantService.GetPendingRestaurantsAsync(cancellationToken);
-        return Ok(restaurants);
+        try
+        {
+            var restaurants = await _restaurantService.GetPendingRestaurantsAsync(cancellationToken);
+            return Ok(restaurants);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     /// <summary>
@@ -106,5 +131,12 @@ public class AdminController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 }
+

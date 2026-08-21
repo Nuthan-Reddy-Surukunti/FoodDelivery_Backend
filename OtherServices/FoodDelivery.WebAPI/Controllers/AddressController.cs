@@ -28,8 +28,17 @@ public class AddressController : ControllerBase
             return Unauthorized();
         }
 
-        var addresses = await _addressService.GetMyAddressesAsync(userId, cancellationToken);
-        return Ok(addresses);
+        try
+        {
+            var addresses = await _addressService.GetMyAddressesAsync(userId, cancellationToken);
+            return Ok(addresses);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpGet("{addressId:guid}")]
@@ -57,6 +66,12 @@ public class AddressController : ControllerBase
         {
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpPost]
@@ -70,8 +85,17 @@ public class AddressController : ControllerBase
             return Unauthorized();
         }
 
-        var result = await _addressService.CreateAddressAsync(userId, request, cancellationToken);
-        return CreatedAtAction(nameof(GetAddressById), new { addressId = result.AddressId }, result);
+        try
+        {
+            var result = await _addressService.CreateAddressAsync(userId, request, cancellationToken);
+            return CreatedAtAction(nameof(GetAddressById), new { addressId = result.AddressId }, result);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpPut("{addressId:guid}")]
@@ -99,6 +123,12 @@ public class AddressController : ControllerBase
         {
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpDelete("{addressId:guid}")]
@@ -124,6 +154,12 @@ public class AddressController : ControllerBase
         catch (UnauthorizedAccessException ex)
         {
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
         }
     }
 

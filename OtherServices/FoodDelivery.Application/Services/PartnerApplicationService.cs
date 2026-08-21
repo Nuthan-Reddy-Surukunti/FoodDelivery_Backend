@@ -85,19 +85,28 @@ public class PartnerApplicationService : IPartnerApplicationService
         if (request.Decision == PartnerApplicationDecision.Approve)
         {
             // 3. Determine ApplicationType for AuthService
-            string applicationType = application.ApplicationType switch
+            string applicationType;
+        
+            if (application.ApplicationType == PartnerApplicationType.Restaurant)
             {
-                PartnerApplicationType.Restaurant => "Restaurant",
-                PartnerApplicationType.Delivery => "Delivery",
-                _ => throw new InvalidOperationException($"Unsupported application type '{application.ApplicationType}'.")
-            };
-
+                applicationType = "Restaurant";
+            }
+            else if (application.ApplicationType == PartnerApplicationType.Delivery)
+            {
+                applicationType = "Delivery";
+            }
+            else
+            {
+                throw new InvalidOperationException(
+                    $"Unsupported application type '{application.ApplicationType}'.");
+            }
+        
             // 4. Call AuthService to update Identity roles
             await _authServiceClient.ChangeUserRoleAsync(
                 application.UserId,
                 applicationType,
                 cancellationToken);
-
+        
             // 5. Only after AuthService returns success: Update status and save
             application.Status = PartnerApplicationStatus.Approved;
         }
@@ -107,7 +116,8 @@ public class PartnerApplicationService : IPartnerApplicationService
         }
         else
         {
-            throw new ArgumentException($"Invalid decision '{request.Decision}'. Allowed values are Approve or Reject.");
+            throw new ArgumentException(
+                $"Invalid decision '{request.Decision}'. Allowed values are Approve or Reject.");
         }
 
         application.ReviewedAt = DateTime.UtcNow;

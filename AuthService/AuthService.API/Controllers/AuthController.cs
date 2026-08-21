@@ -2,6 +2,7 @@ using System.Security.Claims;
 using AuthService.Application.DTOs;
 using AuthService.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AuthService.API.Controllers;
@@ -20,22 +21,41 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
-        var response = await _authService.RegisterAsync(request);
-        if (!response.Success)
+        try
         {
-            return BadRequest(response);
+            var response = await _authService.RegisterAsync(request);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+            return Created(string.Empty, response);
         }
-        return Created(string.Empty, response);
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
+
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        var response = await _authService.LoginAsync(request);
-        if (!response.Success)
+        try
         {
-            return Unauthorized(response);
+            var response = await _authService.LoginAsync(request);
+            if (!response.Success)
+            {
+                return Unauthorized(response);
+            }
+            return Ok(response);
         }
-        return Ok(response);
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [Authorize]
@@ -49,10 +69,19 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
 
-        var response = await _authService.GetCurrentUserAsync(
-            Guid.Parse(userIdClaim));
+        try
+        {
+            var response = await _authService.GetCurrentUserAsync(
+                Guid.Parse(userIdClaim));
 
-        return Ok(response);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [Authorize]
@@ -66,37 +95,64 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
 
-        var response = await _authService.ChangePasswordAsync(
-            Guid.Parse(userIdClaim),
-            request);
-
-        if (!response.Success)
+        try
         {
-            return BadRequest(response);
-        }
+            var response = await _authService.ChangePasswordAsync(
+                Guid.Parse(userIdClaim),
+                request);
 
-        return Ok(response);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpPost("forgot-password")]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request)
     {
-        var response = await _authService.ForgotPasswordAsync(request);
-        if (!response.Success)
+        try
         {
-            return BadRequest(response);
+            var response = await _authService.ForgotPasswordAsync(request);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+            return Ok(response);
         }
-        return Ok(response);
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
     {
-        var response = await _authService.ResetPasswordAsync(request);
-        if (!response.Success)
+        try
         {
-            return BadRequest(response);
+            var response = await _authService.ResetPasswordAsync(request);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+            return Ok(response);
         }
-        return Ok(response);
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 }

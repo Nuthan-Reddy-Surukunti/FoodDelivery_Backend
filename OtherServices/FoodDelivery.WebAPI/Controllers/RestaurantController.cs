@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FoodDelivery.Application.DTOs.Restaurant;
 using FoodDelivery.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FoodDelivery.WebAPI.Controllers;
@@ -20,20 +21,38 @@ public class RestaurantController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAllRestaurants(CancellationToken cancellationToken)
     {
-        var restaurants = await _restaurantService.GetAllRestaurantsAsync(cancellationToken);
-        return Ok(restaurants);
+        try
+        {
+            var restaurants = await _restaurantService.GetAllRestaurantsAsync(cancellationToken);
+            return Ok(restaurants);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpGet("{restaurantId:guid}")]
     public async Task<IActionResult> GetRestaurantById(Guid restaurantId, CancellationToken cancellationToken)
     {
-        var restaurant = await _restaurantService.GetRestaurantByIdAsync(restaurantId, cancellationToken);
-        if (restaurant == null)
+        try
         {
-            return NotFound();
-        }
+            var restaurant = await _restaurantService.GetRestaurantByIdAsync(restaurantId, cancellationToken);
+            if (restaurant == null)
+            {
+                return NotFound();
+            }
 
-        return Ok(restaurant);
+            return Ok(restaurant);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
+        }
     }
 
     [HttpPost]
@@ -57,6 +76,12 @@ public class RestaurantController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
         }
     }
 
@@ -90,6 +115,12 @@ public class RestaurantController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred." });
         }
     }
 }
